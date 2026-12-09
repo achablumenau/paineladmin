@@ -1,4 +1,1053 @@
-i-avatars.com/api/?name=${encodeURIComponent(nome)}&background=0D8ABC&color=fff&size=200&bold=true`;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Suporte | Acha Blumenau</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-white" onclick="fecharTodosDropdowns(event)">
+
+    <!-- TOAST DE NOTIFICAÇÃO -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 transition-all">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Ação realizada com sucesso!</span>
+    </div>
+
+    <!-- PAINEL DE SUPORTE -->
+    <div id="tela-painel-suporte" class="max-w-5xl mx-auto w-full px-3 sm:px-4 py-6 flex-grow space-y-6">
+        
+        <!-- CABEÇALHO -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-800">Central de Suporte</span>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Acha Blumenau • Gestão & Assinaturas</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="carregarLojasSuporte()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 border border-white/10">
+                    <i class="fa-solid fa-rotate"></i> Atualizar
+                </button>
+                <a href="index.html" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-external-link"></i> Ver Site
+                </a>
+            </div>
+        </div>
+
+        <!-- RESUMO DE MENSALIDADES E ESTABELECIMENTOS -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            <!-- VAGAS VITALÍCIAS (15 PRIMEIROS) -->
+            <div class="bg-gradient-to-br from-blue-950 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between col-span-2 sm:col-span-2 lg:col-span-1 border border-blue-800">
+                <div class="flex items-center justify-between text-blue-400 text-xs font-bold mb-2">
+                    <span>Lote Fundador</span> <i class="fa-solid fa-medal"></i>
+                </div>
+                <div>
+                    <div id="stat-vagas-fundadoras" class="text-xl sm:text-2xl font-extrabold text-white">0 / 15</div>
+                    <span id="stat-status-vagas" class="text-[10px] text-blue-300 font-semibold block mt-0.5">Vagas abertas</span>
+                </div>
+                <span class="text-[9px] text-slate-400 mt-2">R$ 29,90/mês vitalício</span>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between text-blue-600 text-xs font-bold mb-2">
+                    <span>Total Lojas</span> <i class="fa-solid fa-store"></i>
+                </div>
+                <div id="stat-total-lojas" class="text-2xl font-extrabold text-slate-900">0</div>
+                <span class="text-[10px] text-slate-400 mt-1">Cadastradas</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-indigo-200 bg-indigo-50/30 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between text-indigo-600 text-xs font-bold mb-2">
+                    <span>Teste Grátis</span> <i class="fa-solid fa-flask"></i>
+                </div>
+                <div id="stat-lojas-teste" class="text-2xl font-extrabold text-indigo-600">0</div>
+                <span class="text-[10px] text-indigo-400 mt-1">Período 7 dias</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between text-emerald-600 text-xs font-bold mb-2">
+                    <span>Em Dia</span> <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div id="stat-lojas-em-dia" class="text-2xl font-extrabold text-emerald-600">0</div>
+                <span class="text-[10px] text-slate-400 mt-1">Mensalidade ativa</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between text-amber-600 text-xs font-bold mb-2">
+                    <span>Vencendo (5d)</span> <i class="fa-solid fa-clock"></i>
+                </div>
+                <div id="stat-lojas-vencendo" class="text-2xl font-extrabold text-amber-600">0</div>
+                <span class="text-[10px] text-slate-400 mt-1">Próximas do vencimento</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between text-red-600 text-xs font-bold mb-2">
+                    <span>Vencidas / Bloq.</span> <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div id="stat-lojas-vencidas" class="text-2xl font-extrabold text-red-600">0</div>
+                <span class="text-[10px] text-slate-400 mt-1">Atenção necessária</span>
+            </div>
+            <div class="bg-gradient-to-br from-emerald-900 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between col-span-2 sm:col-span-1">
+                <div class="flex items-center justify-between text-emerald-400 text-xs font-bold mb-2">
+                    <span>Faturamento</span> <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div id="stat-faturamento-total" class="text-lg sm:text-xl font-extrabold text-white">R$ 0,00</div>
+                <span class="text-[10px] text-emerald-300/80 mt-1">Planos pagos ativos</span>
+            </div>
+        </div>
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-200/80 p-1.5 rounded-2xl">
+            <button onclick="mudarAbaSuporte('estabelecimentos')" id="tab-sup-lojas" class="bg-blue-600 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Mensalidades & Lojas
+            </button>
+            <button onclick="mudarAbaSuporte('novo')" id="tab-sup-novo" class="bg-white hover:bg-slate-100 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Criar Novo Acesso
+            </button>
+            <button onclick="mudarAbaSuporte('indicacoes')" id="tab-sup-indicacoes" class="bg-white hover:bg-slate-100 text-slate-700 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-gift"></i> Indicações <span id="badge-qtd-indicacoes" class="bg-emerald-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full hidden">0</span>
+            </button>
+        </div>
+
+        <!-- SEÇÃO 1: GERENCIAR MENSALIDADES E ESTABELECIMENTOS -->
+        <div id="secao-sup-lojas" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Controle de Assinaturas, Testes Grátis e Vencimentos</h3>
+                    <p class="text-xs text-slate-500">Acompanhe o período de 7 dias grátis, vencimentos e libere ou suspenda acessos.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="filtro-status-mensalidade" onchange="renderizarListaSuporte()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <option value="todos">Todos os Estabelecimentos</option>
+                        <option value="teste">Em Teste Grátis (7 dias)</option>
+                        <option value="vencidas">Vencidas / Bloqueadas</option>
+                        <option value="vencendo">Vencendo em breve (até 5 dias)</option>
+                        <option value="em_dia">Em dia (Pagos)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                <input type="text" id="busca-loja-suporte" oninput="renderizarListaSuporte()" placeholder="Buscar por nome da loja, e-mail ou bairro..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+
+            <div id="lista-suporte-lojas" class="space-y-3 pt-1"></div>
+        </div>
+
+        <!-- SEÇÃO 2: CRIAR LOGIN E SENHA PARA NOVO ESTABELECIMENTO -->
+        <div id="secao-sup-novo" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="border-b border-slate-100 pb-4">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Cadastro de Novo Cliente</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Criar Login e Senha para Estabelecimento</h3>
+                <p class="text-xs text-slate-500">Crie a conta já ativando os <strong>7 dias de teste grátis</strong> ou definindo o primeiro vencimento.</p>
+            </div>
+
+            <!-- AVISO DINÂMICO DE VAGAS DO LOTE VITALÍCIO -->
+            <div id="aviso-vagas-cadastro" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 id="aviso-vagas-titulo" class="text-xs font-extrabold text-blue-950">Calculando vagas do lote vitalício...</h4>
+                    <p id="aviso-vagas-sub" class="text-[11px] text-blue-800">O sistema verificará automaticamente se esta loja entrará no lote de R$ 29,90 ou no plano regular de R$ 79,90.</p>
+                </div>
+            </div>
+
+            <form onsubmit="criarNovoEstabelecimentoSuporte(event)" class="space-y-4">
+                <input type="hidden" id="novoLojaPlanoTipo" value="fundador"> <!-- 'fundador' ou 'regular' -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Estabelecimento *</label>
+                        <input type="text" id="novoLojaNome" required placeholder="Ex: Pizzaria Bella Blumenau" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bairro em Blumenau *</label>
+                        <input type="text" id="novoLojaBairro" list="bairros-blumenau-suporte" required placeholder="Ex: Centro" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <datalist id="bairros-blumenau-suporte">
+                            <option value="Água Verde"><option value="Badenfurt"><option value="Boa Vista"><option value="Bom Retiro"><option value="Centro">
+                            <option value="Da Glória"><option value="Garcia"><option value="Fortaleza"><option value="Fortaleza Alta"><option value="Itoupava Central">
+                            <option value="Itoupava Norte"><option value="Itoupavazinha"><option value="Jardim Blumenau"><option value="Passo Manso"><option value="Ponta Aguda">
+                            <option value="Progresso"><option value="Ribeirão Fresco"><option value="Salto"><option value="Salto do Norte"><option value="Salto Weissbach">
+                            <option value="Testo Salto"><option value="Velha"><option value="Velha Central"><option value="Velha Grande"><option value="Victor Konder">
+                            <option value="Vila Formosa"><option value="Vila Nova"><option value="Vorstadt">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-blue-50/60 p-4 rounded-2xl border border-blue-100">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-950 mb-1">E-mail de Login do Lojista *</label>
+                        <input type="email" id="novoLojaEmail" required placeholder="contato@pizzaria.com" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blue-950 mb-1">Senha de Acesso (Mín. 6 caracteres) *</label>
+                        <input type="text" id="novoLojaSenha" required minlength="6" placeholder="Ex: blumenau2026" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono">
+                    </div>
+                </div>
+
+                <!-- TIPO DE INÍCIO (7 DIAS GRÁTIS OU MENSALIDADE DIRETA) -->
+                <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+                                <i class="fa-solid fa-gift text-indigo-600"></i> Modalidade Inicial do Lojista
+                            </span>
+                            <p class="text-[11px] text-indigo-800">Por padrão, inicia com <strong>7 dias grátis</strong> para o comércio testar a plataforma.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-modo-teste7" onclick="selecionarModoInicio('teste7')" class="bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+                                🎁 7 Dias Grátis
+                            </button>
+                            <button type="button" id="btn-modo-pago30" onclick="selecionarModoInicio('pago30')" class="bg-white text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                                💰 Mensalidade (30d)
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="novoLojaEmTeste" value="true">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp da Loja *</label>
+                        <input type="text" id="novoLojaWhats" required placeholder="Ex: 47999999999" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Valor da Mensalidade (R$) *</label>
+                        <input type="text" id="novoLojaValorPlano" required value="29,90" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 font-bold text-emerald-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1" id="label-vencimento-cadastro">Fim do Teste Grátis (7 dias) *</label>
+                        <input type="date" id="novoLojaVencimento" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 font-bold">
+                    </div>
+                </div>
+
+                <!-- CAMPO DE INDICAÇÃO NO CADASTRO -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                    <label class="block text-xs font-bold text-emerald-950 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gift text-emerald-600"></i> Indicado por algum estabelecimento? (Opcional)
+                    </label>
+                    <select id="novoLojaIndicadoPor" class="w-full rounded-xl border border-emerald-300 px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 font-semibold text-slate-800">
+                        <option value="">Nenhuma indicação (Cadastro direto)</option>
+                    </select>
+                    <p class="text-[11px] text-emerald-800 mt-1">Se este restaurante veio pelo link de indicação de um parceiro, selecione o parceiro acima para liberar a bonificação quando ele pagar a 1ª mensalidade após os 7 dias grátis.</p>
+                </div>
+
+                <button type="submit" id="btn-criar-loja-suporte" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-check"></i> Cadastrar Estabelecimento e Gerar Acesso
+                </button>
+            </form>
+
+            <!-- CARD COM DADOS PRONTOS PARA ENVIAR AO CLIENTE -->
+            <div id="box-credenciais-criadas" class="hidden bg-slate-900 text-white rounded-2xl p-5 space-y-3 border border-slate-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider"><i class="fa-solid fa-check-circle"></i> Acesso Criado com Sucesso!</span>
+                    <button onclick="copiarCredenciaisCriadas()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Copiar Dados para WhatsApp
+                    </button>
+                </div>
+                <pre id="texto-credenciais-prontas" class="text-xs text-slate-200 bg-slate-950 p-3.5 rounded-xl overflow-x-auto font-sans leading-relaxed whitespace-pre-wrap"></pre>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: GERENCIAMENTO DE INDICAÇÕES (INDIQUE E GANHE) -->
+        <div id="secao-sup-indicacoes" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">Programa de Indicação</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">Solicitações Recebidas & Bonificações (+1 Mês Grátis)</h3>
+                <p class="text-xs text-slate-500">Aqui aparecem automaticamente os restaurantes que preencheram o formulário no site (com ou sem link de indicação) e os bônus pendentes.</p>
+            </div>
+
+            <!-- BLOCO 1: SOLICITAÇÕES DE CADASTRO RECEBIDAS PELO SITE -->
+            <div class="space-y-3">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-inbox"></i> Solicitações de Cadastro Recebidas (Automático)
+                </h4>
+                <div id="lista-solicitacoes-pendentes" class="space-y-3"></div>
+            </div>
+
+            <!-- BLOCO 2: LOJAS JÁ CADASTRADAS COM INDICAÇÃO (PARA LIBERAR +30 DIAS) -->
+            <div class="space-y-3 pt-4 border-t border-slate-100">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gift"></i> Lojas Ativas Indicadas (Liberar +30 Dias ao Indicador)
+                </h4>
+                <div id="lista-indicacoes-suporte" class="space-y-3"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL EDITAR VENCIMENTO / MENSALIDADE -->
+    <div id="modal-editar-mensalidade" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl relative p-6 space-y-4">
+            <button onclick="fecharModalMensalidade()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md">Financeiro</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1" id="modal-mens-nome-loja">Estabelecimento</h3>
+            </div>
+            <form onsubmit="salvarEdicaoMensalidade(event)" class="space-y-4">
+                <input type="hidden" id="editMensLojaId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nova Data de Vencimento *</label>
+                    <input type="date" id="editMensData" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Valor da Mensalidade (R$) *</label>
+                    <input type="text" id="editMensValor" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="flex items-center gap-2 bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+                    <input type="checkbox" id="editMensEmTeste" class="w-4 h-4 text-indigo-600 rounded">
+                    <label for="editMensEmTeste" class="text-xs font-bold text-indigo-950">Marcar como Período de Teste Grátis (não soma no faturamento)</label>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-3 rounded-xl shadow-md transition">
+                        Salvar Alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR DADOS DA LOJA -->
+    <div id="modal-editar-loja" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl relative p-6 space-y-4">
+            <button onclick="fecharModalLoja()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-md">Edição Completa</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1">Editar Dados do Estabelecimento</h3>
+            </div>
+            <form onsubmit="salvarEdicaoLoja(event)" class="space-y-3">
+                <input type="hidden" id="editLojaId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Estabelecimento</label>
+                    <input type="text" id="editLojaNome" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">E-mail (Apenas visual)</label>
+                        <input type="email" id="editLojaEmail" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-100 text-slate-500" readonly title="O e-mail de login não pode ser alterado diretamente aqui para evitar erros de acesso.">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bairro</label>
+                        <input type="text" id="editLojaBairro" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp</label>
+                        <input type="text" id="editLojaWhats" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Valor da Mensalidade (R$)</label>
+                        <input type="text" id="editLojaValor" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Data de Início do Plano</label>
+                    <input type="date" id="editLojaDataInicio" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl shadow-md transition">
+                        Salvar Alterações da Loja
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE AVALIAÇÕES DA LOJA -->
+    <div id="modal-avaliacoes-loja" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl relative p-6 space-y-4">
+            <button onclick="fecharModalAvaliacoes()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-md">Feedback dos Clientes</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-1" id="modal-aval-nome-loja">Avaliações do Estabelecimento</h3>
+            </div>
+            
+            <div class="bg-amber-50/50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-amber-900 font-bold">Média Real Calculada</span>
+                    <div class="text-2xl font-extrabold text-amber-700 flex items-center gap-2 mt-0.5">
+                        <span id="modal-aval-media">0.0</span>
+                        <div class="text-amber-400 text-sm">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[11px] text-slate-500 block">Total de Avaliações</span>
+                    <span id="modal-aval-total" class="text-xs font-bold text-slate-800">0 avaliações</span>
+                </div>
+            </div>
+
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="lista-comentarios-avaliacoes">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-slate-950 text-slate-400 py-8 px-4 border-t border-slate-800/80 mt-auto text-center text-xs">
+        <p>Acha Blumenau Delivery • Central de Suporte © 2026</p>
+    </footer>
+
+    <!-- FIREBASE E SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+  apiKey: "AIzaSyCdib2txADSC-ZVE7SNKpHO43NV3YPq-KA",
+  authDomain: "acha-blumenau-delivery.firebaseapp.com",
+  projectId: "acha-blumenau-delivery",
+  storageBucket: "acha-blumenau-delivery.firebasestorage.app",
+  messagingSenderId: "846639793760",
+  appId: "1:846639793760:web:91ff41c67d4e5e0dbaa505",
+  measurementId: "G-TFQY3F1TEM"
+};
+
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp");
+        const secondaryAuth = getAuth(secondaryApp);
+
+        let lojasSuporte = [];
+        let solicitacoesPendentes = [];
+        let solicitacaoEmCriacaoId = null;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function obterDataHojeIso() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function preencherDataPadraoDias(dias = 7) {
+            const d = new Date();
+            d.setDate(d.getDate() + dias);
+            const ano = d.getFullYear();
+            const mes = String(d.getMonth() + 1).padStart(2, '0');
+            const dia = String(d.getDate()).padStart(2, '0');
+            const campo = document.getElementById('novoLojaVencimento');
+            if (campo) campo.value = `${ano}-${mes}-${dia}`;
+        }
+
+        window.selecionarModoInicio = (modo) => {
+            const btn7 = document.getElementById('btn-modo-teste7');
+            const btn30 = document.getElementById('btn-modo-pago30');
+            const inputTeste = document.getElementById('novoLojaEmTeste');
+            const labelVenc = document.getElementById('label-vencimento-cadastro');
+
+            if (modo === 'teste7') {
+                btn7.className = "bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition";
+                btn30.className = "bg-white text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition";
+                inputTeste.value = "true";
+                labelVenc.innerText = "Fim do Teste Grátis (7 dias) *";
+                preencherDataPadraoDias(7);
+            } else {
+                btn30.className = "bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition";
+                btn7.className = "bg-white text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition";
+                inputTeste.value = "false";
+                labelVenc.innerText = "Primeiro Vencimento (30 dias) *";
+                preencherDataPadraoDias(30);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            selecionarModoInicio('teste7');
+            iniciarEscutaTempoRealSuporte();
+            iniciarEscutaSolicitacoesPendentes();
+        });
+
+        function iniciarEscutaSolicitacoesPendentes() {
+            try {
+                onSnapshot(collection(db, "indicacoes_pendentes"), (snap) => {
+                    solicitacoesPendentes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    solicitacoesPendentes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    renderizarIndicacoesSuporte();
+                });
+            } catch (err) {
+                console.error("Erro ao escutar solicitações pendentes:", err);
+            }
+        }
+
+        // OUVINTE EM TEMPO REAL (ON SNAPSHOT)
+        function iniciarEscutaTempoRealSuporte() {
+            try {
+                onSnapshot(collection(db, "stores"), async (storesSnapshot) => {
+                    const avalSnap = await getDocs(collection(db, "reviews"));
+                    const todasAvaliacoes = avalSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                    lojasSuporte = [];
+                    const DIAS_TOLERANCIA_BLOQUEIO = 3;
+                    const hoje = new Date();
+                    hoje.setHours(0, 0, 0, 0);
+
+                    for (const docSnap of storesSnapshot.docs) {
+                        const data = docSnap.data();
+                        if (!data.vertical || data.vertical === "delivery") {
+                            let lojaObj = { id: docSnap.id, ...data };
+
+                            const listaAval = todasAvaliacoes.filter(av => av.storeId === docSnap.id);
+
+                            let totalAv = listaAval.length;
+                            if (totalAv > 0) {
+                                let soma = listaAval.reduce((acc, curr) => acc + (parseFloat(curr.nota) || 5), 0);
+                                lojaObj.notaCalculadaReal = (soma / totalAv).toFixed(1).replace('.', ',');
+                                lojaObj.totalAvaliacoesReal = totalAv;
+                                lojaObj.listaComentariosReal = listaAval;
+                            } else {
+                                lojaObj.notaCalculadaReal = "Novo";
+                                lojaObj.totalAvaliacoesReal = 0;
+                                lojaObj.listaComentariosReal = [];
+                            }
+
+                            if (data.vencimentoPlano && !data.bloqueadoAdmin) {
+                                const [ano, mes, dia] = data.vencimentoPlano.split('-').map(Number);
+                                const dataVenc = new Date(ano, mes - 1, dia);
+                                dataVenc.setHours(0, 0, 0, 0);
+
+                                const diffDias = Math.ceil((hoje - dataVenc) / (1000 * 60 * 60 * 24));
+                                const tolerancia = data.emTeste ? 0 : DIAS_TOLERANCIA_BLOQUEIO;
+
+                                if (diffDias > tolerancia) {
+                                    await updateDoc(doc(db, "stores", docSnap.id), { bloqueadoAdmin: true });
+                                    lojaObj.bloqueadoAdmin = true;
+                                }
+                            }
+
+                            lojasSuporte.push(lojaObj);
+                        }
+                    }
+                    atualizarContadorVagasFundadoras();
+                    renderizarListaSuporte();
+                    atualizarSelectIndicadores();
+                    renderizarIndicacoesSuporte();
+                });
+            } catch (err) {
+                console.error("Erro no listener em tempo real:", err);
+                showToast("Erro ao sincronizar dados em tempo real.");
+            }
+        }
+
+        // FUNÇÃO QUE CALCULA AS 15 VAGAS DO LOTE VITALÍCIO AUTOMATICAMENTE
+        function atualizarContadorVagasFundadoras() {
+            // Considera ativas as lojas que NÃO estão bloqueadas pelo admin
+            const lojasAtivas = lojasSuporte.filter(l => !l.bloqueadoAdmin);
+            const qtdAtivas = lojasAtivas.length;
+            
+            // As primeiras 15 ativas ganham o plano fundador de R$ 29,90
+            // Se cair para menos de 15 (por cancelamento/bloqueio), abre vaga automaticamente
+            const vagasOcupadas = Math.min(qtdAtivas, 15);
+            const vagasRestantes = Math.max(0, 15 - qtdAtivas);
+
+            const elStatVagas = document.getElementById('stat-vagas-fundadoras');
+            const elStatusVagas = document.getElementById('stat-status-vagas');
+            if (elStatVagas) elStatVagas.innerText = `${vagasOcupadas} / 15`;
+            if (elStatusVagas) {
+                if (vagasRestantes > 0) {
+                    elStatusVagas.innerText = `${vagasRestantes} vaga(s) de R$ 29,90 abertas!`;
+                } else {
+                    elStatusVagas.innerText = `Lote lotado (16+ pagam R$ 79,90)`;
+                }
+            }
+
+            // Atualiza também o aviso na aba de Criar Novo Acesso
+            const avisoTitulo = document.getElementById('aviso-vagas-titulo');
+            const avisoSub = document.getElementById('aviso-vagas-sub');
+            const inputTipo = document.getElementById('novoLojaPlanoTipo');
+            const inputValorPlano = document.getElementById('novoLojaValorPlano');
+
+            if (avisoTitulo && avisoSub && inputTipo && inputValorPlano) {
+                if (vagasOcupadas < 15) {
+                    inputTipo.value = "fundador";
+                    inputValorPlano.value = "29,90";
+                    avisoTitulo.innerText = `🟢 Vaga Disponível no Lote Vitalício (${vagasOcupadas}/15)`;
+                    avisoSub.innerText = `Esta nova loja preencherá a vaga nº ${vagasOcupadas + 1} e garantirá automaticamente o preço promocional de R$ 29,90/mês vitalício.`;
+                } else {
+                    inputTipo.value = "regular";
+                    inputValorPlano.value = "79,90";
+                    avisoTitulo.innerText = `🔵 Lote de 15 Lojas Preenchido (15/15)`;
+                    avisoSub.innerText = `O lote de R$ 29,90 está lotado. Esta nova loja entrará automaticamente no plano regular de R$ 79,90/mês.`;
+                }
+            }
+        }
+
+        function atualizarSelectIndicadores() {
+            const selectEl = document.getElementById('novoLojaIndicadoPor');
+            if (!selectEl) return;
+            const valorAtual = selectEl.value;
+            selectEl.innerHTML = `<option value="">Nenhuma indicação (Cadastro direto)</option>` + 
+                lojasSuporte.map(l => `<option value="${l.id}">${l.nome} (${l.bairro || 'Blumenau'})</option>`).join('');
+            selectEl.value = valorAtual;
+        }
+
+        window.carregarLojasSuporte = async () => {
+            showToast("Dados atualizados com sucesso!");
+        };
+
+        function calcularStatusMensalidade(loja) {
+            if (loja.bloqueadoAdmin) {
+                return { codigo: 'bloqueada', label: loja.emTeste ? 'Teste Expirado / Bloq.' : 'Bloqueada pelo Suporte', corBadge: 'bg-red-600 text-white', diasRestantes: -999 };
+            }
+            if (!loja.vencimentoPlano) {
+                return { codigo: 'em_dia', label: 'Sem vencimento definido', corBadge: 'bg-slate-200 text-slate-700', diasRestantes: 999 };
+            }
+
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const [ano, mes, dia] = loja.vencimentoPlano.split('-').map(Number);
+            const dataVenc = new Date(ano, mes - 1, dia);
+            dataVenc.setHours(0, 0, 0, 0);
+
+            const diffTime = dataVenc - hoje;
+            const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (loja.emTeste) {
+                if (dias < 0) {
+                    return { codigo: 'vencidas', label: `Teste Expirado há ${Math.abs(dias)}d`, corBadge: 'bg-red-100 text-red-700 border border-red-300', diasRestantes: dias };
+                } else if (dias === 0) {
+                    return { codigo: 'teste', label: '🎁 Teste Grátis (Acaba HOJE)', corBadge: 'bg-indigo-600 text-white', diasRestantes: 0 };
+                } else {
+                    return { codigo: 'teste', label: `🎁 Teste Grátis (${dias}d restantes)`, corBadge: 'bg-indigo-100 text-indigo-800 border border-indigo-300', diasRestantes: dias };
+                }
+            }
+
+            if (dias < 0) {
+                return { codigo: 'vencidas', label: `Vencida há ${Math.abs(dias)} dia(s)`, corBadge: 'bg-red-100 text-red-700 border border-red-300', diasRestantes: dias };
+            } else if (dias === 0) {
+                return { codigo: 'vencendo', label: 'Vence HOJE!', corBadge: 'bg-amber-100 text-amber-800 border border-amber-300', diasRestantes: 0 };
+            } else if (dias <= 5) {
+                return { codigo: 'vencendo', label: `Vence em ${dias} dia(s)`, corBadge: 'bg-amber-100 text-amber-800 border border-amber-300', diasRestantes: dias };
+            } else {
+                return { codigo: 'em_dia', label: `Em dia (${dias} dias)`, corBadge: 'bg-emerald-100 text-emerald-800 border border-emerald-200', diasRestantes: dias };
+            }
+        }
+
+        window.renderizarListaSuporte = () => {
+            const filtroStatus = document.getElementById('filtro-status-mensalidade').value;
+            const termoBusca = document.getElementById('busca-loja-suporte').value.toLowerCase().trim();
+            const container = document.getElementById('lista-suporte-lojas');
+
+            let total = lojasSuporte.length;
+            let emTeste = 0;
+            let emDia = 0;
+            let vencendo = 0;
+            let vencidas = 0;
+            let faturamentoTotal = 0;
+
+            const listaProcessada = lojasSuporte.map(loja => {
+                const st = calcularStatusMensalidade(loja);
+                if (st.codigo === 'teste') {
+                    emTeste++;
+                } else if (st.codigo === 'em_dia') {
+                    emDia++;
+                    const valorNum = parseFloat((loja.valorPlano || '79.90').replace(',', '.')) || 0;
+                    faturamentoTotal += valorNum;
+                } else if (st.codigo === 'vencendo') {
+                    vencendo++;
+                    const valorNum = parseFloat((loja.valorPlano || '79.90').replace(',', '.')) || 0;
+                    faturamentoTotal += valorNum;
+                } else {
+                    vencidas++;
+                }
+                return { ...loja, statusMens: st };
+            });
+
+            document.getElementById('stat-total-lojas').innerText = total;
+            document.getElementById('stat-lojas-teste').innerText = emTeste;
+            document.getElementById('stat-lojas-em-dia').innerText = emDia;
+            document.getElementById('stat-lojas-vencendo').innerText = vencendo;
+            document.getElementById('stat-lojas-vencidas').innerText = vencidas;
+            document.getElementById('stat-faturamento-total').innerText = faturamentoTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const filtradas = listaProcessada.filter(loja => {
+                const bateFiltro = filtroStatus === 'todos' || loja.statusMens.codigo === filtroStatus || (filtroStatus === 'vencidas' && loja.statusMens.codigo === 'bloqueada');
+                const bateTexto = (loja.nome || '').toLowerCase().includes(termoBusca) || 
+                                  (loja.email || '').toLowerCase().includes(termoBusca) || 
+                                  (loja.bairro || '').toLowerCase().includes(termoBusca);
+                return bateFiltro && bateTexto;
+            });
+
+            filtradas.sort((a, b) => a.statusMens.diasRestantes - b.statusMens.diasRestantes);
+
+            if (filtradas.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Nenhum estabelecimento encontrado com esse filtro.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtradas.map(loja => {
+                const inicioBr = loja.dataInicioPlano ? loja.dataInicioPlano.split('-').reverse().join('/') : null;
+                const dataBr = loja.vencimentoPlano ? loja.vencimentoPlano.split('-').reverse().join('/') : 'Não definida';
+                const valorPlano = loja.valorPlano || '79,90';
+                const whatsLimpo = (loja.whatsapp || '').replace(/\D/g, '');
+                
+                const textoZap = loja.emTeste 
+                    ? `Olá! Tudo bem? O período de *7 dias grátis* do *${loja.nome}* no *Acha Blumenau Delivery* encerra em ${dataBr}. Vamos ativar sua 1ª mensalidade (R$ ${valorPlano}) para manter sua vitrine recebendo pedidos?`
+                    : `Olá! Passando para lembrar que a mensalidade do *${loja.nome}* no *Acha Blumenau Delivery* (R$ ${valorPlano}) venceu ou está próxima do vencimento (${dataBr}). Podemos renovar para manter seu cardápio ativo?`;
+                const msgCobranca = encodeURIComponent(textoZap);
+
+                let logoFinal = loja.logo;
+                if (!logoFinal || logoFinal.includes("VzwIujU.png") || logoFinal.includes("lanchonetenanylanches")) {
+                    const nomeParaAvatar = loja.nome || loja.email || "Loja";
+                    logoFinal = `https://ui-avatars.com/api/?name=${encodeURIComponent(nomeParaAvatar)}&background=0D8ABC&color=fff&size=200&bold=true`;
+                }
+
+                const lojaIndicadora = loja.indicadoPor ? lojasSuporte.find(l => l.id === loja.indicadoPor) : null;
+                const badgeIndicacao = lojaIndicadora ? `<span class="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md"><i class="fa-solid fa-gift"></i> Indicado por ${lojaIndicadora.nome}</span>` : '';
+
+                const cardBorder = loja.statusMens.codigo === 'vencidas' || loja.statusMens.codigo === 'bloqueada' 
+                    ? 'border-red-300 bg-red-50/30' 
+                    : (loja.emTeste ? 'border-indigo-200 bg-indigo-50/20' : 'border-slate-200');
+
+                return `
+                    <div class="bg-slate-50 border ${cardBorder} rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                            <img src="${logoFinal}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-extrabold text-slate-900 text-sm truncate">${loja.nome}</h4>
+                                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${loja.statusMens.corBadge}">${loja.statusMens.label}</span>
+                                    ${badgeIndicacao}
+                                </div>
+                                <p class="text-xs text-slate-600 truncate">
+                                    <strong>Login:</strong> ${loja.email || 'Sem e-mail'} • <strong>Bairro:</strong> ${loja.bairro || 'N/A'}
+                                </p>
+                                <p class="text-[11px] text-slate-500">
+                                    ${inicioBr ? `<strong>Início:</strong> ${inicioBr} • ` : ''}<strong>${loja.emTeste ? 'Fim do Teste Grátis:' : 'Vencimento:'}</strong> ${dataBr} • <strong>Plano:</strong> R$ ${valorPlano}/mês
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- BOTÕES ORGANIZADOS E LIMPOS -->
+                        <div class="flex items-center gap-2 flex-wrap shrink-0 relative">
+                            <!-- Botão Avaliação -->
+                            <button onclick="abrirModalAvaliacoes('${loja.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Ver avaliações">
+                                <i class="fa-solid fa-star text-amber-500"></i> ${loja.notaCalculadaReal}
+                            </button>
+
+                            <!-- Botão Acessar painel -->
+                            <button onclick="acessarPainelLoja('${loja.id}')" class="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5" title="Entrar na loja">
+                                <i class="fa-solid fa-right-to-bracket"></i> Acessar
+                            </button>
+
+                            <!-- Botão WhatsApp -->
+                            ${whatsLimpo ? `
+                                <a href="https://wa.me/55${whatsLimpo}?text=${msgCobranca}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="Avisar no WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i> Avisar
+                                </a>
+                            ` : ''}
+
+                            <!-- Botão Principal de Renovação/Ativação -->
+                            <button onclick="renovar30Dias('${loja.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow-sm" title="Renovar plano">
+                                ${loja.emTeste ? '💰 Ativar +30d' : '+30 Dias'}
+                            </button>
+
+                            <!-- MENU DROPDOWN DE MAIS OPÇÕES (EVITA POLUIÇÃO) -->
+                            <div class="relative inline-block text-left">
+                                <button onclick="toggleMenuOpcoes(event, '${loja.id}')" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i> Opções
+                                </button>
+                                
+                                <div id="dropdown-${loja.id}" class="hidden absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 py-2 text-xs space-y-1">
+                                    <button onclick="ativarTeste7Dias('${loja.id}')" class="w-full text-left px-4 py-2 hover:bg-slate-50 font-semibold text-indigo-700 flex items-center gap-2">
+                                        <i class="fa-solid fa-flask"></i> Dar +7d Teste Grátis
+                                    </button>
+                                    <button onclick="abrirModalMensalidade('${loja.id}')" class="w-full text-left px-4 py-2 hover:bg-slate-50 font-semibold text-slate-700 flex items-center gap-2">
+                                        <i class="fa-solid fa-calendar-days"></i> Alterar Vencimento
+                                    </button>
+                                    <button onclick="abrirModalLoja('${loja.id}')" class="w-full text-left px-4 py-2 hover:bg-slate-50 font-semibold text-slate-700 flex items-center gap-2">
+                                        <i class="fa-solid fa-pen-to-square"></i> Editar Dados
+                                    </button>
+                                    <button onclick="alternarBloqueioSuporte('${loja.id}', ${!loja.bloqueadoAdmin})" class="w-full text-left px-4 py-2 hover:bg-slate-50 font-semibold ${loja.bloqueadoAdmin ? 'text-emerald-700' : 'text-amber-700'} flex items-center gap-2">
+                                        <i class="fa-solid ${loja.bloqueadoAdmin ? 'fa-unlock' : 'fa-lock'}"></i> ${loja.bloqueadoAdmin ? 'Desbloquear Loja' : 'Bloquear Loja'}
+                                    </button>
+                                    <div class="border-t border-slate-100 my-1"></div>
+                                    <button onclick="apagarLojaSuporte('${loja.id}', '${loja.nome.replace(/'/g, "\\'")}')" class="w-full text-left px-4 py-2 hover:bg-red-50 font-semibold text-red-600 flex items-center gap-2">
+                                        <i class="fa-solid fa-trash-can"></i> Apagar Loja
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // CONTROLE DO MENU DROPDOWN DE OPÇÕES
+        window.toggleMenuOpcoes = (e, lojaId) => {
+            e.stopPropagation();
+            document.querySelectorAll('[id^="dropdown-"]').forEach(el => {
+                if (el.id !== `dropdown-${lojaId}`) el.classList.add('hidden');
+            });
+            const menu = document.getElementById(`dropdown-${lojaId}`);
+            if (menu) menu.classList.toggle('hidden');
+        };
+
+        window.fecharTodosDropdowns = () => {
+            document.querySelectorAll('[id^="dropdown-"]').forEach(el => el.classList.add('hidden'));
+        };
+
+        window.usarSolicitacaoParaCriarLoja = (solId) => {
+            const sol = solicitacoesPendentes.find(s => s.id === solId);
+            if (!sol) return;
+
+            solicitacaoEmCriacaoId = solId;
+            mudarAbaSuporte('novo');
+            selecionarModoInicio('teste7');
+
+            document.getElementById('novoLojaNome').value = sol.nomeLoja || '';
+            document.getElementById('novoLojaBairro').value = sol.bairro || '';
+            document.getElementById('novoLojaEmail').value = sol.email || '';
+            document.getElementById('novoLojaWhats').value = (sol.whats || '').replace(/\D/g, '');
+            
+            const selectInd = document.getElementById('novoLojaIndicadoPor');
+            if (selectInd && sol.indicadoPorId) {
+                selectInd.value = sol.indicadoPorId;
+            }
+
+            showToast("Dados preenchidos com 7 dias grátis! Defina uma senha e cadastre.");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.excluirSolicitacaoPendente = async (solId) => {
+            if (!confirm("Remover esta solicitação da lista?")) return;
+            try {
+                await deleteDoc(doc(db, "indicacoes_pendentes", solId));
+                showToast("Solicitação removida.");
+            } catch (err) {
+                showToast("Erro ao remover solicitação.");
+            }
+        };
+
+        // RENDERIZA A ABA DE INDICAÇÕES
+        function renderizarIndicacoesSuporte() {
+            const container = document.getElementById('lista-indicacoes-suporte');
+            const containerSol = document.getElementById('lista-solicitacoes-pendentes');
+            const badgeQtd = document.getElementById('badge-qtd-indicacoes');
+            if (!container) return;
+
+            const lojasIndicadas = lojasSuporte.filter(l => l.indicadoPor && l.indicadoPor.trim() !== "");
+            const pendentesBonus = lojasIndicadas.filter(l => !l.indicacaoResgatada);
+            const solAbertas = solicitacoesPendentes.filter(s => s.status !== 'concluido');
+
+            const totalNotificacoes = pendentesBonus.length + solAbertas.length;
+
+            if (badgeQtd) {
+                if (totalNotificacoes > 0) {
+                    badgeQtd.innerText = totalNotificacoes;
+                    badgeQtd.classList.remove('hidden');
+                } else {
+                    badgeQtd.classList.add('hidden');
+                }
+            }
+
+            if (containerSol) {
+                if (solAbertas.length === 0) {
+                    containerSol.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Nenhuma solicitação aguardando criação de acesso.</div>`;
+                } else {
+                    containerSol.innerHTML = solAbertas.map(sol => {
+                        const lojaInd = sol.indicadoPorId ? lojasSuporte.find(l => l.id === sol.indicadoPorId) : null;
+                        const textoIndicador = lojaInd ? lojaInd.nome : (sol.nomeIndicadora || (sol.indicadoPorId ? sol.indicadoPorId : 'Cadastro direto (sem indicação)'));
+                        const temIndicacao = !!(sol.indicadoPorId && sol.indicadoPorId.trim() !== '');
+                        const dataSol = sol.createdAt ? new Date(sol.createdAt).toLocaleDateString('pt-BR') : 'Recente';
+
+                        return `
+                            <div class="bg-blue-50/40 border ${temIndicacao ? 'border-emerald-300' : 'border-blue-200'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm">${sol.nomeLoja}</h4>
+                                        ${temIndicacao 
+                                            ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300"><i class="fa-solid fa-gift"></i> Indicado por: ${textoIndicador}</span>`
+                                            : `<span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">Cadastro Direto</span>`
+                                        }
+                                        <span class="text-[10px] text-slate-400 font-semibold">• ${dataSol}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600">
+                                        <strong>Responsável:</strong> ${sol.nomeContato || 'N/A'} • <strong>WhatsApp:</strong> ${sol.whats || 'N/A'}
+                                    </p>
+                                    <p class="text-[11px] text-slate-500">
+                                        <strong>E-mail:</strong> ${sol.email || 'Não informado'} • <strong>Bairro:</strong> ${sol.bairro || 'Blumenau'}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="usarSolicitacaoParaCriarLoja('${sol.id}')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                                        <i class="fa-solid fa-user-plus"></i> Criar Acesso (7d Grátis)
+                                    </button>
+                                    <button onclick="excluirSolicitacaoPendente('${sol.id}')" class="bg-white border border-slate-300 hover:bg-red-50 hover:text-red-600 text-slate-600 font-bold text-xs px-3 py-2.5 rounded-xl transition" title="Descartar solicitação">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            if (lojasIndicadas.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Nenhuma loja indicada cadastrada ainda.</div>`;
+                return;
+            }
+
+            lojasIndicadas.sort((a, b) => (a.indicacaoResgatada === b.indicacaoResgatada) ? 0 : a.indicacaoResgatada ? 1 : -1);
+
+            container.innerHTML = lojasIndicadas.map(novaLoja => {
+                const lojaIndicadora = lojasSuporte.find(l => l.id === novaLoja.indicadoPor);
+                const nomeIndicadora = lojaIndicadora ? lojaIndicadora.nome : `ID não encontrado (${novaLoja.indicadoPor})`;
+                const jaResgatada = !!novaLoja.indicacaoResgatada;
+                const aindaEmTeste = !!novaLoja.emTeste;
+
+                return `
+                    <div class="bg-slate-50 border ${jaResgatada ? 'border-slate-200 opacity-75' : 'border-emerald-300 bg-emerald-50/20'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm">Novo Restaurante: <span class="text-blue-600">${novaLoja.nome}</span></h4>
+                                ${jaResgatada 
+                                    ? '<span class="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check"></i> Prêmio já liberado</span>' 
+                                    : (aindaEmTeste 
+                                        ? '<span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-flask"></i> Em Teste Grátis (7d)</span>'
+                                        : '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-clock"></i> Aguardando validação</span>')}
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                Indicado por: <strong class="text-slate-900">${nomeIndicadora}</strong>
+                            </p>
+                            <p class="text-[11px] text-slate-500">
+                                Bairro: ${novaLoja.bairro || 'Blumenau'} • Vencimento do indicado: ${novaLoja.vencimentoPlano ? novaLoja.vencimentoPlano.split('-').reverse().join('/') : 'N/A'}
+                            </p>
+                        </div>
+                        <div class="shrink-0">
+                            ${jaResgatada ? `
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100 px-3.5 py-2 rounded-xl">
+                                    <i class="fa-solid fa-circle-check"></i> +30 dias creditados
+                                </span>
+                            ` : `
+                                <button onclick="validarPremioIndicacao('${novaLoja.indicadoPor}', '${novaLoja.id}', '${nomeIndicadora.replace(/'/g, "\\'")}')" ${!lojaIndicadora ? 'disabled' : ''} class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-gift"></i> Confirmar Pagamento & Dar +30 Dias
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.validarPremioIndicacao = async (idLojaIndicadora, idLojaNova, nomeIndicadora) => {
+            const lojaIndicadora = lojasSuporte.find(l => l.id === idLojaIndicadora);
+            if (!lojaIndicadora) {
+                showToast("Estabelecimento indicador não encontrado no banco.");
+                return;
+            }
+
+            if (!confirm(`Confirmar que o novo restaurante pagou a 1ª mensalidade e adicionar +30 dias grátis no vencimento de "${nomeIndicadora}"?`)) return;
+
+            try {
+                let baseDate = new Date();
+                if (lojaIndicadora.vencimentoPlano) {
+                    const [a, m, d] = lojaIndicadora.vencimentoPlano.split('-').map(Number);
+                    const vencAtual = new Date(a, m - 1, d);
+                    if (vencAtual > baseDate) baseDate = vencAtual;
+                }
+                baseDate.setDate(baseDate.getDate() + 30);
+                const novaDataStr = `${baseDate.getFullYear()}-${String(baseDate.getMonth() + 1).padStart(2, '0')}-${String(baseDate.getDate()).padStart(2, '0')}`;
+
+                await updateDoc(doc(db, "stores", idLojaIndicadora), {
+                    vencimentoPlano: novaDataStr,
+                    bloqueadoAdmin: false,
+                    emTeste: false
+                });
+
+                await updateDoc(doc(db, "stores", idLojaNova), {
+                    indicacaoResgatada: true,
+                    emTeste: false
+                });
+
+                showToast(`Bônus aplicado! "${nomeIndicadora}" renovado até ${novaDataStr.split('-').reverse().join('/')}.`);
+            } catch (err) {
+                console.error(err);
+                showToast("Erro ao processar bonificação.");
+            }
+        };
+
+        window.abrirModalAvaliacoes = (lojaId) => {
+            const loja = lojasSuporte.find(l => l.id === lojaId);
+            if (!loja) return;
+
+            document.getElementById('modal-aval-nome-loja').innerText = `Avaliações de ${loja.nome}`;
+            document.getElementById('modal-aval-media').innerText = loja.notaCalculadaReal;
+            document.getElementById('modal-aval-total').innerText = `${loja.totalAvaliacoesReal} avaliações`;
+
+            const containerComents = document.getElementById('lista-comentarios-avaliacoes');
+            if (loja.listaComentariosReal.length === 0) {
+                containerComents.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Esta loja ainda não possui avaliações registradas no site.</div>`;
+            } else {
+                containerComents.innerHTML = loja.listaComentariosReal.map(av => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+                        <div class="flex items-center justify-between font-bold text-slate-800">
+                            <span>Cliente Verificado</span>
+                            <span class="text-amber-500"><i class="fa-solid fa-star"></i> ${av.nota || '5.0'}</span>
+                        </div>
+                        <p class="text-slate-600">"${av.comentario || 'Sem comentário detalhado.'}"</p>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('modal-avaliacoes-loja').classList.remove('hidden');
+        };
+
+        window.fecharModalAvaliacoes = () => {
+            document.getElementById('modal-avaliacoes-loja').classList.add('hidden');
+        };
+
+        window.acessarPainelLoja = (lojaId) => {
+    localStorage.removeItem('adminLojaLogadaId');
+    window.open(`https://achablumenau.github.io/acha-blumenau/index.html?loja=${encodeURIComponent(lojaId)}`, '_blank');
+};
+
+        window.criarNovoEstabelecimentoSuporte = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-criar-loja-suporte');
+            const nome = document.getElementById('novoLojaNome').value.trim();
+            const bairro = document.getElementById('novoLojaBairro').value.trim();
+            const email = document.getElementById('novoLojaEmail').value.trim();
+            const senha = document.getElementById('novoLojaSenha').value.trim();
+            const whats = document.getElementById('novoLojaWhats').value.replace(/\D/g, '');
+            const valorPlano = document.getElementById('novoLojaValorPlano').value.trim();
+            const vencimento = document.getElementById('novoLojaVencimento').value;
+            const dataInicioPlano = obterDataHojeIso();
+            const indicadoPor = document.getElementById('novoLojaIndicadoPor').value;
+            const emTeste = document.getElementById('novoLojaEmTeste').value === "true";
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Criando conta...`;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, senha);
+                const novoUid = userCredential.user.uid;
+                await signOut(secondaryAuth);
+
+                const logoAutomatica = `https://ui-avatars.com/api/?name=${encodeURIComponent(nome)}&background=0D8ABC&color=fff&size=200&bold=true`;
 
                 await setDoc(doc(db, "stores", novoUid), {
                     nome: nome,
