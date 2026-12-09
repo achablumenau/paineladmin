@@ -1015,9 +1015,11 @@
             document.getElementById('modal-avaliacoes-loja').classList.remove('hidden');
         };
 
-        window.fecharModalAvaliacoes = () => {
-            document.getElementById('modal-avaliacoes-loja').classList.add('hidden');
-        };
+        window.acessarPainelLoja = (lojaId) => {
+    localStorage.removeItem('adminLojaLogadaId');
+    window.open(`https://achablumenau.github.io/acha-blumenau/index.html?loja=${encodeURIComponent(lojaId)}`, '_blank');
+};
+
 
         window.acessarPainelLoja = (lojaId) => {
     localStorage.removeItem('adminLojaLogadaId');
